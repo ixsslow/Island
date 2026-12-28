@@ -1,0 +1,120 @@
+<Window x:Class="DynamicIsland.MainWindow" xmlns:local="clr-namespace:DynamicIsland" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="560" Height="850" WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Fg" Color="White"/>
+    <ControlTemplate x:Key="Round" TargetType="Button">
+      <Grid Background="Transparent">
+        <Border Background="{TemplateBinding Background}" CornerRadius="22"/>
+        <Border x:Name="Hover" Background="#808080" Opacity="0" CornerRadius="22"/>
+        <Border x:Name="Ring" BorderThickness="1.5" BorderBrush="Transparent" CornerRadius="22"/>
+        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hover" Property="Opacity" Value="0.3"/></Trigger>
+        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Hover" Property="Opacity" Value="0.55"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="#4C9BFF"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <Style TargetType="TextBox">
+      <Setter Property="Foreground" Value="{DynamicResource Fg}"/><Setter Property="CaretBrush" Value="{DynamicResource Fg}"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="TextBox"><Border Background="#33808080" CornerRadius="12" Padding="8,4"><ScrollViewer x:Name="PART_ContentHost"/></Border></ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Text" TargetType="Button"><Setter Property="Template" Value="{StaticResource Round}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Foreground" Value="{DynamicResource Fg}"/><Setter Property="Background" Value="#33808080"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="12,5"/><Setter Property="Margin" Value="4,0,0,0"/></Style>
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Fg}"/><Setter Property="FontFamily" Value="Segoe UI Variable Text"/></Style>
+    <Style TargetType="Button">
+      <Setter Property="Template" Value="{StaticResource Round}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Margin" Value="6"/>
+      <Setter Property="Foreground" Value="{DynamicResource Fg}"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/><Setter Property="FontSize" Value="18"/><Setter Property="Padding" Value="14,6"/>
+    </Style>
+  </Window.Resources>
+  <Border x:Name="Island" Width="230" MinHeight="36" CornerRadius="18" Background="#E6000000" BorderBrush="#33FFFFFF" BorderThickness="1"
+          VerticalAlignment="Top" HorizontalAlignment="Center" ClipToBounds="True" RenderTransformOrigin="0.5,0">
+    <Border.RenderTransform><ScaleTransform x:Name="Scale"/></Border.RenderTransform>
+    <Border.ContextMenu>
+      <ContextMenu>
+        <MenuItem Header="Настройки" Click="Settings_Click"/>
+        <MenuItem Header="Выход" Click="Exit_Click"/>
+      </ContextMenu>
+    </Border.ContextMenu>
+    <StackPanel Margin="18,0">
+      <Grid MinHeight="34">
+      <DockPanel x:Name="ClockRow">
+        <TextBlock x:Name="Indicator" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#6EE7A8"/>
+        <StackPanel x:Name="Eq" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0" Visibility="Collapsed"/>
+        <TextBlock x:Name="Clock" VerticalAlignment="Center" FontWeight="SemiBold"/>
+      </DockPanel>
+      <DockPanel x:Name="KaraokeRow" Visibility="Collapsed">
+        <Image x:Name="MiniCover" Width="22" Height="22" Margin="0,0,8,0" Stretch="UniformToFill">
+          <Image.Clip><RectangleGeometry Rect="0,0,22,22" RadiusX="6" RadiusY="6"/></Image.Clip>
+        </Image>
+        <local:SlideText x:Name="MiniLine" TextBlock.FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,6"/>
+      </DockPanel>
+      <DockPanel x:Name="BannerRow" Visibility="Collapsed">
+        <TextBlock x:Name="BannerIcon" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+        <TextBlock x:Name="BannerText" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontWeight="SemiBold"/>
+      </DockPanel>
+      </Grid>
+      <DockPanel x:Name="CallRow" Visibility="Collapsed" Margin="0,2,0,10">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Text}" Background="#E0454F" Foreground="White" Content="Отклонить" Click="Decline_Click"/>
+        <Button DockPanel.Dock="Right" Style="{StaticResource Text}" Background="#2FB866" Foreground="White" Content="Принять" Click="Accept_Click"/>
+        <TextBlock x:Name="CallName" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+      </DockPanel>
+      <ScrollViewer MaxHeight="560" VerticalScrollBarVisibility="Auto">
+      <StackPanel x:Name="Details" Opacity="0" Visibility="Collapsed">
+        <WrapPanel x:Name="Tabs" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+        <StackPanel x:Name="MediaPanel">
+        <DockPanel Margin="0,6">
+          <Image x:Name="Cover" Width="52" Height="52" Margin="0,0,12,0" Stretch="UniformToFill"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="TrackTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="Artist" Foreground="#A0A0A8" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+        </DockPanel>
+        <ProgressBar x:Name="Progress" Height="5" Maximum="1" Foreground="#4C9BFF" Background="#33808080" BorderThickness="0"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+          <Button Content="&#xE892;" ToolTip="Предыдущий" Click="Prev_Click"/>
+          <Button x:Name="Play" Width="44" Height="44" Padding="0" Background="#4C9BFF" Foreground="White" Content="&#xE768;" ToolTip="Пуск / пауза" Click="Play_Click"/>
+          <Button Content="&#xE893;" ToolTip="Следующий" Click="Next_Click"/>
+          <Button Style="{StaticResource Text}" Content="Текст" VerticalAlignment="Center" Click="Lyrics_Click"/>
+        </StackPanel>
+        <StackPanel x:Name="LyricsPanel" Margin="0,0,0,8">
+          <local:SlideText x:Name="CurrentLine" TextBlock.FontSize="15" TextBlock.FontWeight="SemiBold"/>
+          <local:SlideText x:Name="NextLine" Opacity="0.5"/>
+          <ScrollViewer x:Name="PlainScroll" MaxHeight="140" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+            <TextBlock x:Name="PlainText" TextAlignment="Center" TextWrapping="Wrap"/>
+          </ScrollViewer>
+        </StackPanel>
+        </StackPanel>
+        <local:AppDock x:Name="Apps"/>
+        <UniformGrid x:Name="Tiles" Columns="3" Margin="0,4,0,6">
+          <local:StatTile x:Name="CpuTile" Kind="CPU"/>
+          <local:StatTile x:Name="GpuTile" Kind="GPU"/>
+          <local:StatTile x:Name="RamTile" Kind="RAM"/>
+        </UniformGrid>
+        <local:ProcessPanel x:Name="Processes" Margin="0,0,0,8"/>
+        <local:NetworkPanel x:Name="Net"/>
+        <TextBlock x:Name="Stats" Foreground="#8E8E98" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,10"/>
+        <StackPanel x:Name="TasksPanel" Margin="0,0,0,14">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource Text}" Content="Убрать готовые" Click="Clear_Click"/>
+            <TextBox x:Name="Input" ToolTip="Новая задача и Enter. Напоминание: 18:30 позвонить" KeyDown="Input_KeyDown"/>
+          </DockPanel>
+          <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="List" Margin="0,6"/></ScrollViewer>
+          <Button x:Name="Watch" Style="{StaticResource Text}" HorizontalAlignment="Center" Margin="0,4,0,0" Content="Секундомер" Click="Watch_Click"/>
+        </StackPanel>
+        <StackPanel x:Name="ExtraPanel" Margin="0,0,0,14">
+          <local:InfoCards x:Name="Cards"/>
+          <local:SoundPanel/>
+          <TextBlock x:Name="Info" TextWrapping="Wrap"/>
+          <Button x:Name="Mic" Style="{StaticResource Text}" Margin="0,6" Click="Mic_Click"/>
+          <WrapPanel x:Name="Quick"/>
+          
+        </StackPanel>
+        <local:ShelfPanel x:Name="Shelf"/>
+      </StackPanel>
+      </ScrollViewer>
+    </StackPanel>
+  </Border>
+</Window>
